@@ -350,6 +350,16 @@ function openDetails() {
         : lines[0][2] + " + " + lines[1][2] + " = " + fmt(r.score);
   const heading = [t("Assessment", "評分"), t("Score", "分數"), t("Contribution", "貢獻")];
   const note = t("Unofficial estimate", "非官方估算");
+  const output = [
+    title,
+    caption,
+    score,
+    heading.join("   "),
+    ...lines.map((row) => row.join("   ")),
+    formula,
+    explanation,
+    note,
+  ];
   show(
     t("Grade breakdown", "成績詳情"),
     `<div class="result">
@@ -359,8 +369,40 @@ function openDetails() {
     <b>${formula}</b><p>${explanation}</p><p>${note}</p>
     <div class="buttons"><button class="primary" data-action="close">${t("Edit grades", "修改成績")}</button>
     <button class="secondary" data-action="scenarios">${t("Compare scenarios", "比較情境")}</button>
+    <button class="secondary" id="copy">${icon("copy", 15)} ${t("Copy", "複製")}</button>
+    <button class="secondary" id="png">PNG</button>
+    <button class="secondary" id="pdf">${t("Print / Save PDF", "列印／儲存 PDF")}</button>
     <button class="link" data-action="reset">${t("Start over", "重新開始")}</button></div>`,
   );
+  $("pdf").onclick = () => window.print();
+  $("copy").onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(output.join("\n"));
+      toast(t("Copied", "已複製"));
+    } catch {
+      const text = document.createElement("textarea");
+      text.value = output.join("\n");
+      $("body").append(text);
+      text.select();
+    }
+  };
+  $("png").onclick = () => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1280;
+    canvas.height = 850;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#38246b";
+    ctx.fillRect(0, 0, 1280, 850);
+    output.forEach((text, i) => {
+      ctx.fillStyle = i === 2 ? "#ffcf75" : "white";
+      ctx.font = i === 2 ? "bold 70px sans-serif" : "32px sans-serif";
+      ctx.fillText(text, 70, 85 + i * 85, 1140);
+    });
+    const link = document.createElement("a");
+    link.href = canvas.toDataURL();
+    link.download = track() + "-estimate.png";
+    link.click();
+  };
 }
 
 function confirmChange(title, callback) {
