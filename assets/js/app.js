@@ -517,3 +517,8 @@ document.addEventListener("click", (e) => {
 
 restore();
 render();
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  navigator.serviceWorker
+    .register("./sw.js")
+    .catch(() => toast(t("Offline cache unavailable.", "無法使用離線快取。")));
+}

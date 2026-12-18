@@ -1,0 +1,10 @@
+{
+  "name": "ThunderDora’s CSE FYP Calculator",
+  "short_name": "ThunderDora",
+  "description": "An unofficial grade calculator for HKUST CSE Final Year Project (FYP) students.",
+  "start_url": "./",
+  "display": "standalone",
+  "theme_color": "#38246b",
+  "background_color": "#f7f6fb",
+  "icons": [{"src":"assets/thunderdora.svg","sizes":"any","type":"image/svg+xml"}]
+}
