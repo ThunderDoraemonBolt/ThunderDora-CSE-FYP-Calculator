@@ -213,6 +213,7 @@ function render() {
         <h1>${t(productName(), `ThunderDora 的 CSE ${track()} 成績計算器`)}</h1>
         <p>${prefs.thesis ? t("An unofficial grade calculator for HKUST CSE Final Year Thesis (FYT) students.", "供香港科技大學計算機科學與工程學系畢業論文（FYT）學生使用的非官方成績計算器。") : t("An unofficial grade calculator for HKUST CSE Final Year Project (FYP) students.", "供香港科技大學計算機科學與工程學系畢業項目（FYP）學生使用的非官方成績計算器。")}</p>
         <div class="row actions">
+          <button class="primary" data-action="import">${icon("upload")} ${t("Import from FYPMS", "從 FYPMS 匯入")}</button>
           <button class="secondary" data-action="manual">${icon("pen")} ${t("Enter manually", "手動輸入")}</button>
           <button class="secondary" data-action="example">${icon("flask")} ${t("Try example", "試用範例")}</button>
         </div>

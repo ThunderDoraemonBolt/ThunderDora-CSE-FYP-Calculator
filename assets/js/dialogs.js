@@ -215,6 +215,109 @@ function targets() {
   );
 }
 
+function startImport() {
+  show(
+    t("Import from FYPMS", "從 FYPMS 匯入"),
+    `
+    <label class="row">${t("1. Academic year", "1. 學年")} <select id="importYear">${yearOptions()}</select></label>
+    <h3>2. <a id="system" target="_blank" rel="noopener">${t("Open FYPMS", "開啟 FYPMS")} ${icon("external", 15)}</a></h3>
+    <p>${t("Sign in on FYPMS and open your score page. Copy the score table and paste it below. Use Ctrl+A, Ctrl+C, Ctrl+V or ⌘A, ⌘C, ⌘V on Mac.", "在 FYPMS 登入並開啟成績頁面，複製成績表後貼於下方。請用 Ctrl+A、Ctrl+C、Ctrl+V，Mac 請用 ⌘A、⌘C、⌘V。")}</p>
+    <textarea id="paste" autocomplete="off" spellcheck="false" aria-label="FYPMS" placeholder="${t("Paste your score page here…", "將成績頁面貼於此處…")}"></textarea>
+    <div id="parseError" role="alert"></div>
+    <p>${t("Grades are processed locally in your browser. Pasted text is discarded after parsing.", "所有成績只在瀏覽器內處理。分析後即刪除貼上的原文。")}</p>
+    <button id="preview" class="primary">${t("Preview grades", "預覽成績")} ${icon("next")}</button>`,
+  );
+  const year = $("importYear");
+  year.onchange = () => ($("system").href = "https://fypms.cse.ust.hk/" + year.value + "/");
+  year.onchange();
+  $("preview").onclick = () => {
+    const result = parseFypms($("paste").value);
+    $("paste").value = "";
+    if (result.error) {
+      $("parseError").textContent =
+        result.error === "multiple"
+          ? t(
+              "Multiple student IDs found. Paste one student’s rows only.",
+              "偵測到多個學生編號。請只貼上一位學生的資料。",
+            )
+          : t(
+              "No grades found. Copy the score table including student ID, evaluator and grade columns.",
+              "找不到成績。請複製包含學生編號、評分者及成績的表格。",
+            );
+      return;
+    }
+    previewImport(result, Number(year.value));
+  };
+}
+
+function previewImport({ grades, invalid, uncertain }, year) {
+  const recognized = Object.keys(grades).length;
+  show(
+    t("Review grades", "核對成績"),
+    `
+    <p>${yearLabel(year)} · ${recognized} ${t("recognized", "項已識別")} · ${fields.length - recognized - invalid.size} ${t("missing", "項缺漏")} · ${invalid.size} ${t("unrecognized", "項未能識別")}</p>
+    ${uncertain ? `<p class="warn">${t("Evaluator roles were inferred. Check Advisor and Reader before applying.", "評分者身分為推測所得，請核對指導老師及評閱老師。")}</p>` : ""}
+    <button class="link" id="swap">${t("Swap shared Advisor and Reader grades", "互換雙方共同項目的成績")}</button>
+    <div class="preview">
+    ${components
+      .map(
+        (c) => `<h4>${roleName(c.role)} · ${label(c.label)}</h4>
+      ${c.criteria
+        .map(
+          ({
+            id,
+            label: name,
+          }) => `<label class="row ${invalid.has(id) ? "warn" : grades[id] ? "recognized" : ""}">
+        <span>${label(name)} ${invalid.has(id) ? t("(check)", "（請核對）") : ""}
+        ${current().grades[id] ? `<small>${t("Current", "目前")} ${current().grades[id]}</small>` : ""}</span>
+        <select id="p_${id}">${options(grades[id], "—")}</select></label>`,
+        )
+        .join("")}`,
+      )
+      .join("")}
+    </div>
+    <label ${getResult().count ? "" : "hidden"}><input id="replace" type="checkbox"> ${t("Allow replacing existing grades", "允許覆寫已有成績")}</label>
+    <div class="buttons"><button class="secondary" data-action="import">${t("Paste again", "重新貼上")}</button>
+    <button class="primary" id="applyImport"></button></div>`,
+  );
+  function changes() {
+    const patch = {};
+    for (const { id } of fields) {
+      const letter = $("p_" + id).value;
+      const prev = current().grades[id];
+      if (letter && letter !== prev && (!prev || $("replace").checked)) patch[id] = letter;
+    }
+    return patch;
+  }
+  function refresh() {
+    for (const { id } of fields) {
+      const input = $("p_" + id);
+      input.closest("label").classList.toggle("recognized", !!input.value);
+      input.closest("label").classList.toggle("warn", invalid.has(id) && !input.value);
+    }
+    const n = Object.keys(changes()).length;
+    $("applyImport").textContent = t("Apply grades", "套用成績") + " (" + n + ")";
+    $("applyImport").disabled = !n;
+  }
+  $("body").onchange = refresh;
+  $("swap").onclick = () => {
+    for (const { id } of IMPORT_TARGETS.reader) {
+      const a = $("p_" + id.replace("read_", "adv_")),
+        b = $("p_" + id);
+      if (a) [a.value, b.value] = [b.value, a.value];
+    }
+    refresh();
+  };
+  refresh();
+  $("applyImport").onclick = () => {
+    const patch = changes();
+    closeDialog();
+    setYear(year);
+    change(patch);
+    toast(t("Imported grades", "已匯入成績") + " · " + Object.keys(patch).length);
+  };
+}
+
 function modeLabel(r, s = current()) {
   if (!r.remaining || s.mode === "final") return t("Estimated final grade", "預計最終成績");
   return r.simulated
@@ -307,12 +410,15 @@ function dialogAction(action) {
       show(
         t("How it works", "使用方法"),
         `
-      <p>${t("Expand an assessment and select a letter for each criterion. Quick fill applies a single grade to many fields.", "從 FYPMS 匯入或展開各項目，選擇各項成績。快速填寫可一次填寫多個欄位。")}</p>
+      <p>${t("Import from FYPMS or expand an assessment and select a letter for each criterion. Quick fill applies a single grade to many fields.", "從 FYPMS 匯入或展開各項目，選擇各項成績。快速填寫可一次填寫多個欄位。")}</p>
       <p>${t("Each grade contributes its points × criterion weight × component weight × assessor weight. Advisor grades count for 60% and Reader grades for 40%.", "每項得分為分數 × 準則比重 × 項目比重 × 評分者比重。指導老師佔 60%，評閱老師佔 40%。")}</p>
       <p>${t("Choose Current average to divide earned points by graded weight, Final estimate to require all 32 grades, or Simulation to assume a grade for every blank. The target always uses entered grades only.", "目前平均分為已取得分數除以已評分比重。最終估算需填寫全部 32 項。模擬成績會為空格假設指定等級。目標成績只採用已輸入的分數。")}</p>
       <p>${t("Undo with Ctrl/⌘+Z and redo with Ctrl/⌘+Shift+Z. Use Settings to choose FYT or enable local drafts.", "按 Ctrl/⌘+Z 復原，Ctrl/⌘+Shift+Z 重做。在設定內選擇 FYT 或啟用本機草稿。")}</p>
       <button class="link" data-action="reference">${t("Grade reference", "成績對照表")} ${icon("next")}</button>`,
       );
+      break;
+    case "import":
+      startImport();
       break;
     case "quick":
       quickFill();

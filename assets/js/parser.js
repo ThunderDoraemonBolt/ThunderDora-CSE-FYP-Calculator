@@ -1,210 +1,65 @@
-// ──────────────────────────────────────────────────────────────────────────
-// parser.js — FYPMS data parsing and import logic
-// ──────────────────────────────────────────────────────────────────────────
-
-function parseRowTokens(tokens) {
-  const studentIdIndex = tokens.findIndex(tok => /^\d{8}$/.test(tok));
-  if (studentIdIndex < 0 || studentIdIndex + 3 >= tokens.length) return null;
-
-  const metrics = tokens.slice(studentIdIndex + 2);
-  const readGrade = index => (index < metrics.length ? parseGradeToken(metrics[index]) : null);
-
-  const row = {
-    studentId: tokens[studentIdIndex],
-    evaluator: tokens[studentIdIndex + 1],
-    gradesByIndex: metrics.map(parseGradeToken),
-    totals: {
-      proposal: readGrade(4),
-      progress: readGrade(9),
-      oral: readGrade(13),
-      finalReport: readGrade(18),
-      video: readGrade(22),
-      ethics: readGrade(27),
-    },
-  };
-
-  const ethicsCount = [23, 24, 25].filter(i => row.gradesByIndex[i] !== null).length;
-  const videoCount = [19, 20].filter(i => row.gradesByIndex[i] !== null).length;
-  if (ethicsCount >= 2) row.roleHint = "advisor";
-  else if (videoCount >= 1) row.roleHint = "reader";
-  else row.roleHint = "unknown";
-
-  row.filledGrades = row.gradesByIndex.filter(v => v !== null).length;
-  return row;
+// FYPMS pastes use positional columns. Keep empty tab cells so later grades
+// never slide into a different criterion. Only return known field IDs and letters.
+function parseGradeToken(text) {
+  const token = (text || "").trim().toUpperCase().replace(/[−–]/g, "-");
+  if (!token || /^(?:-+|N\/A|NIL|PENDING)$/.test(token)) return null;
+  const match = token.match(/^([A-F][+-]?)\s*(?:\((\d+(?:\.\d+)?)\))?$/);
+  if (!match || !Object.hasOwn(points, match[1])) return false;
+  if (match[2] && Number(match[2]) !== points[match[1]]) return false;
+  return match[1];
 }
 
-function applyRowToRole(row, role) {
-  let filled = 0;
-  IMPORT_TARGETS[role].forEach(target => {
-    if (applyGradeToField(target.id, row.gradesByIndex[target.index])) filled += 1;
-  });
-  recalcRole(role);
-  return { filled };
-}
-
-function fillMissingFromRows(rows, role, studentIdFilter) {
-  let filled = 0;
-  IMPORT_TARGETS[role].forEach(target => {
-    if (!isFieldEmpty(target.id)) return;
-    const candidate = rows.find(row => {
-      if (studentIdFilter && row.studentId !== studentIdFilter) return false;
-      return row.gradesByIndex[target.index] !== null;
-    });
-    if (!candidate) return;
-    if (applyGradeToField(target.id, candidate.gradesByIndex[target.index])) filled += 1;
-  });
-  recalcRole(role);
-  return filled;
-}
-
-function parseMonthlyGrades(rawText) {
-  const monthlyMap = {
-    oct: "adv_monthly_c1",
-    nov: "adv_monthly_c2",
-    decjan: "adv_monthly_c3",
-  };
-  const lines = rawText.split(/\r?\n/);
-  const result = {};
-
-  lines.forEach(line => {
-    if (!/monthly\s+report/i.test(line)) return;
-    const grade = parseGradeToken(line);
-    if (grade === null) return;
-
-    const normalized = line.toLowerCase();
-    if (/oct/.test(normalized)) result[monthlyMap.oct] = grade;
-    if (/nov/.test(normalized)) result[monthlyMap.nov] = grade;
-    if (/dec\s*\/\s*jan|dec\/?jan/.test(normalized)) result[monthlyMap.decjan] = grade;
-  });
-
-  return result;
-}
-
-function applyMonthlyGrades(monthlyGrades) {
-  let filled = 0;
-  Object.entries(monthlyGrades).forEach(([fieldId, score]) => {
-    if (applyGradeToField(fieldId, score)) filled += 1;
-  });
-  recalcRole("advisor");
-  return filled;
-}
-
-function applyTargetsFromRow(targets, row) {
-  if (!row) return 0;
-  let filled = 0;
-  targets.forEach(target => {
-    if (applyGradeToField(target.id, row.gradesByIndex[target.index])) filled += 1;
-  });
-  return filled;
-}
-
-function applySwitchedSharedComponents(parsedRows) {
-  const detailedRows = parsedRows
-    .filter(row => row.filledGrades >= 12)
-    .sort((a, b) => b.filledGrades - a.filledGrades);
-
-  if (detailedRows.length === 0) return 0;
-
-  // Requested behavior: advisor/reader shared components are switched.
-  const readerSource = detailedRows[0];
-  const advisorSource = detailedRows[1] || detailedRows[0];
-  const advisorSharedTargets = IMPORT_TARGETS.advisor.slice(0, 12);
-  const readerSharedTargets = IMPORT_TARGETS.reader.slice(0, 12);
-
-  const filledAdvisor = applyTargetsFromRow(advisorSharedTargets, advisorSource);
-  const filledReader = applyTargetsFromRow(readerSharedTargets, readerSource);
-  recalcRole("advisor");
-  recalcRole("reader");
-  return filledAdvisor + filledReader;
-}
-
-function parsePastedGrades(options) {
-  const opts = options || {};
-  const inputEl = document.getElementById("fypPasteInput");
-  if (!inputEl) return;
-
-  const rawText = inputEl.value.trim();
-  if (!rawText) {
-    if (!opts.silentOnEmpty) setParseStatus("Paste FYPMS content first.", "warn");
-    return;
+function parseFypms(raw) {
+  const grades = {},
+    invalid = new Set(),
+    ids = new Set(),
+    rows = [];
+  let uncertain = false;
+  function add(id, grade) {
+    if (grade == null || invalid.has(id)) return;
+    if (!grade || (grades[id] && grades[id] !== grade)) {
+      invalid.add(id);
+      delete grades[id];
+    } else grades[id] = grade;
   }
-
-  const lines = rawText.split(/\r?\n/);
-  const parsedRows = [];
-
-  lines.forEach(line => {
-    if (!/[A-F][+-]?\s*\(\d/.test(line) || !/\d{8}/.test(line)) return;
-    const tokens = splitCandidateLine(line);
-    if (tokens.length < 18) return;
-    const parsed = parseRowTokens(tokens);
-    // Keep sparse rows too (for example, ethics-only rows) so we can merge missing fields.
-    if (parsed && parsed.filledGrades >= 3) parsedRows.push(parsed);
-  });
-
-  if (parsedRows.length === 0) {
-    setParseStatus("No valid grading rows were detected. Try copying the table rows directly from FYPMS.", "error");
-    return;
+  for (const line of raw.split(/\r?\n/)) {
+    const cells = (line.includes("\t") ? line.split("\t") : line.split(/ {2,}/)).map((s) => s.trim());
+    const pos = cells.findIndex((s) => /^\d{8}$/.test(s));
+    if (pos >= 0 && cells.length >= pos + 3) {
+      ids.add(cells[pos]);
+      const evaluator = cells[pos + 1];
+      const values = cells.slice(pos + 2).map(parseGradeToken);
+      // A row made entirely of unsupported grades still needs a review.
+      if (!values.some(Boolean) && !cells.slice(pos + 2).some((s) => /^[A-F][+-]?\s*\(/i.test(s))) continue;
+      const ethics = values.slice(23, 26).some(Boolean);
+      const video = values.slice(19, 21).some(Boolean);
+      const explicit = /advis[oe]r|supervisor|tutor/i.test(evaluator)
+        ? "advisor"
+        : /reader/i.test(evaluator)
+          ? "reader"
+          : null;
+      if (!explicit) uncertain = true;
+      const role = explicit || (ethics === video ? null : ethics ? "advisor" : "reader");
+      rows.push({ role, values });
+    } else if (/monthly\s+report/i.test(line)) {
+      const month = /oct/i.test(line) ? 1 : /nov/i.test(line) ? 2 : /dec|jan/i.test(line) ? 3 : null;
+      const token =
+        line.match(/\b[A-F][+−–-]?\s*\([\d.]+\)/i)?.[0] ||
+        line.trim().match(/\s([A-F][+−–-]?)$/i)?.[1] ||
+        cells.at(-1);
+      if (month) add("adv_monthly_c" + month, parseGradeToken(token));
+    }
   }
-
-  resetAll();
-
-  const usedRows = new Set();
-  let advisorRow = pickBestRow(parsedRows, "advisor", usedRows);
-  if (!advisorRow) advisorRow = pickBestRow(parsedRows, "any", usedRows);
-  if (advisorRow) usedRows.add(advisorRow);
-
-  let readerRow = pickBestRow(parsedRows, "reader", usedRows);
-  if (!readerRow) readerRow = pickBestRow(parsedRows, "any", usedRows);
-  if (readerRow) usedRows.add(readerRow);
-
-  let advisorResult = { filled: 0 };
-  let readerResult = { filled: 0 };
-
-  if (advisorRow) advisorResult = applyRowToRole(advisorRow, "advisor");
-  if (readerRow) readerResult = applyRowToRole(readerRow, "reader");
-
-  const sameStudentId = advisorRow?.studentId || readerRow?.studentId || null;
-  const supplementalAdvisor = fillMissingFromRows(parsedRows, "advisor", sameStudentId);
-  const supplementalReader = fillMissingFromRows(parsedRows, "reader", sameStudentId);
-
-  // Requested behavior: switch advisor/reader values for shared report/presentation components.
-  const switchedSharedCount = applySwitchedSharedComponents(parsedRows);
-
-  const monthlyFromText = applyMonthlyGrades(parseMonthlyGrades(rawText));
-
-  const missingCount = getMissingCriteriaCount();
-  const autoCalculated = missingCount === 0;
-  if (autoCalculated) {
-    calculate();
+  if (ids.size > 1) return { error: "multiple" };
+  const known = new Set(rows.filter((r) => r.role).map((r) => r.role));
+  for (const row of rows) {
+    let role = row.role;
+    if (!role) {
+      uncertain = true;
+      role = known.has("reader") ? "advisor" : "reader";
+      known.add(role);
+    }
+    for (const { id, index } of IMPORT_TARGETS[role]) add(id, row.values[index]);
   }
-
-  saveFormState();
-
-  const pickedIds = [advisorRow?.studentId, readerRow?.studentId].filter(Boolean);
-  const sameStudent = pickedIds.length > 1 && pickedIds[0] === pickedIds[1];
-  const monthlyNote = monthlyFromText > 0
-    ? " Monthly report grades were imported from pasted text."
-    : "";
-
-  if (!advisorRow || !readerRow) {
-    setParseStatus("Only one role row was detected. Please paste both advisor and reader rows.", "warn");
-    return;
-  }
-
-  if (autoCalculated) {
-    const studentInfo = sameStudent ? ` Student ID ${pickedIds[0]}.` : "";
-    setParseStatus(`Imported and calculated successfully.${studentInfo}${monthlyNote}`, "success");
-  } else {
-    const importedCount = advisorResult.filled + readerResult.filled + supplementalAdvisor + supplementalReader + switchedSharedCount + monthlyFromText;
-    setParseStatus(
-      `Imported ${importedCount} criteria, but ${missingCount} fields are still missing.${monthlyNote}`,
-      "warn"
-    );
-  }
-}
-
-function clearPastedContent() {
-  const inputEl = document.getElementById("fypPasteInput");
-  if (inputEl) inputEl.value = "";
-  setParseStatus("", "");
+  return Object.keys(grades).length || invalid.size ? { grades, invalid, uncertain } : { error: "empty" };
 }
