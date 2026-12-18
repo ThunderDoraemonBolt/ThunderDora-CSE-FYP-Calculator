@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <title>ThunderDora</title>
+  <rect width="48" height="48" rx="14" fill="#6942d9"/>
+  <path d="M23 8h2a16 16 0 0 1 0 32h-5l4-7h1a9 9 0 0 0 0-18h-6z" fill="#fff"/>
+  <path d="M15 8h10l-7 13h10L10 42l5-15H6z" fill="#ffcc67"/>
+</svg>

@@ -17,112 +17,18 @@ const GRADES = [
 ];
 
 const SCALE = [
-  { min: 4.15, letter: "A+", rowId: "sr-Ap" },
-  { min: 3.85, letter: "A",  rowId: "sr-A"  },
-  { min: 3.50, letter: "A-", rowId: "sr-Am" },
-  { min: 3.15, letter: "B+", rowId: "sr-Bp" },
-  { min: 2.85, letter: "B",  rowId: "sr-B"  },
-  { min: 2.50, letter: "B-", rowId: "sr-Bm" },
-  { min: 2.15, letter: "C+", rowId: "sr-Cp" },
-  { min: 1.85, letter: "C",  rowId: "sr-C"  },
-  { min: 1.35, letter: "C-", rowId: "sr-Cm" },
-  { min: 0.50, letter: "D",  rowId: "sr-D"  },
-  { min: 0.00, letter: "F",  rowId: "sr-F"  },
+  { min: 4.15, letter: "A+" },
+  { min: 3.85, letter: "A" },
+  { min: 3.50, letter: "A-" },
+  { min: 3.15, letter: "B+" },
+  { min: 2.85, letter: "B" },
+  { min: 2.50, letter: "B-" },
+  { min: 2.15, letter: "C+" },
+  { min: 1.85, letter: "C" },
+  { min: 1.35, letter: "C-" },
+  { min: 0.50, letter: "D" },
+  { min: 0.00, letter: "F" },
 ];
-
-const COMPONENTS = {
-  advisor: [
-    {
-      id: "adv_prop", label: "Project Proposal Report", compWeight: 0.05,
-      criteria: [
-        { id: "adv_prop_c1", label: "Project objective formulation, methodology & background", weight: 0.60 },
-        { id: "adv_prop_c2", label: "Clarity & presentation (organization, English)", weight: 0.30 },
-        { id: "adv_prop_c3", label: "Planning of future work", weight: 0.10 },
-      ]
-    },
-    {
-      id: "adv_ethics", label: "Individual Ethics Essay", compWeight: 0.05,
-      criteria: [
-        { id: "adv_ethics_c1", label: "Content",   weight: 0.40 },
-        { id: "adv_ethics_c2", label: "Clarity",   weight: 0.30 },
-        { id: "adv_ethics_c3", label: "Relevance", weight: 0.30 },
-      ]
-    },
-    {
-      id: "adv_prog", label: "Project Progress Report", compWeight: 0.20,
-      criteria: [
-        { id: "adv_prog_c1", label: "Work completed", weight: 0.60 },
-        { id: "adv_prog_c2", label: "Clarity & presentation (organization, English)", weight: 0.30 },
-        { id: "adv_prog_c3", label: "Use of software engineering techniques", weight: 0.10 },
-      ]
-    },
-    {
-      id: "adv_final", label: "Final Project Report", compWeight: 0.35,
-      criteria: [
-        { id: "adv_final_c1", label: "Results obtained", weight: 0.60 },
-        { id: "adv_final_c2", label: "Clarity & presentation (organization, English)", weight: 0.30 },
-        { id: "adv_final_c3", label: "Use of software engineering techniques", weight: 0.10 },
-      ]
-    },
-    {
-      id: "adv_oral", label: "Oral Presentation", compWeight: 0.30,
-      criteria: [
-        { id: "adv_oral_c1", label: "Project demonstration", weight: 0.40 },
-        { id: "adv_oral_c2", label: "Delivery (oral, audience contact, slides, timing)", weight: 0.40 },
-        { id: "adv_oral_c3", label: "Quality of answers", weight: 0.20 },
-      ]
-    },
-    {
-      id: "adv_monthly", label: "Monthly Reports (3 reports)", compWeight: 0.05,
-      criteria: [
-        { id: "adv_monthly_c1", label: "Report 1 (October) - Equal weight across all 3 reports", weight: 1/3 },
-        { id: "adv_monthly_c2", label: "Report 2 (November) - Equal weight across all 3 reports", weight: 1/3 },
-        { id: "adv_monthly_c3", label: "Report 3 (December/January) - Equal weight across all 3 reports", weight: 1/3 },
-      ]
-    },
-  ],
-  reader: [
-    {
-      id: "read_prop", label: "Project Proposal Report", compWeight: 0.05,
-      criteria: [
-        { id: "read_prop_c1", label: "Project objective formulation, methodology & background", weight: 0.60 },
-        { id: "read_prop_c2", label: "Clarity & presentation (organization, English)", weight: 0.30 },
-        { id: "read_prop_c3", label: "Planning of future work", weight: 0.10 },
-      ]
-    },
-    {
-      id: "read_prog", label: "Project Progress Report", compWeight: 0.15,
-      criteria: [
-        { id: "read_prog_c1", label: "Work completed", weight: 0.60 },
-        { id: "read_prog_c2", label: "Clarity & presentation (organization, English)", weight: 0.30 },
-        { id: "read_prog_c3", label: "Use of software engineering techniques", weight: 0.10 },
-      ]
-    },
-    {
-      id: "read_final", label: "Final Project Report", compWeight: 0.35,
-      criteria: [
-        { id: "read_final_c1", label: "Results obtained", weight: 0.60 },
-        { id: "read_final_c2", label: "Clarity & presentation (organization, English)", weight: 0.30 },
-        { id: "read_final_c3", label: "Use of software engineering techniques", weight: 0.10 },
-      ]
-    },
-    {
-      id: "read_oral", label: "Oral Presentation", compWeight: 0.40,
-      criteria: [
-        { id: "read_oral_c1", label: "Project demonstration", weight: 0.40 },
-        { id: "read_oral_c2", label: "Delivery (oral, audience contact, slides, timing)", weight: 0.40 },
-        { id: "read_oral_c3", label: "Quality of answers", weight: 0.20 },
-      ]
-    },
-    {
-      id: "read_video", label: "Poster Session / Video Trailer", compWeight: 0.05,
-      criteria: [
-        { id: "read_video_c1", label: "Clarity & presentation of poster / video", weight: 0.50 },
-        { id: "read_video_c2", label: "Information conveyed", weight: 0.50 },
-      ]
-    },
-  ]
-};
 
 const IMPORT_TARGETS = {
   advisor: [
@@ -159,3 +65,48 @@ const IMPORT_TARGETS = {
     { id: "read_video_c2", index: 19 },
   ],
 };
+
+// Both tracks share the same weights for 2024–25 through 2026–27.
+// Labels are [English, Traditional Chinese, optional thesis labels].
+const YEARS = [2026, 2025, 2024];
+const ROLES = {advisor: .6, reader: .4};
+const clarity = ["Structure, readability and use of English", "表達、組織及英語水平"];
+const techniques = ["Application of software engineering practices", "軟件工程技術", "Research approach and analytical methods", "研究方法及分析"];
+const RUBRIC = [
+  ["prop", "file", ["Project Proposal", "項目計劃書", "Thesis Proposal", "論文計劃書"], .05, .05, [
+    [.6, ["The problem, goals and proposed approach", "目標、方法及背景"]],
+    [.3, clarity], [.1, ["Plan for the next stages", "後續工作計劃"]]
+  ]],
+  ["ethics", "shield", ["Individual Essay on Ethics", "個人倫理短文"], .05, 0, [
+    [.4, ["Substance of the argument", "論述內容"]], [.3, ["How clearly ideas are explained", "表達清晰度"]], [.3, ["Connection to the topic", "與題目的關聯"]]
+  ]],
+  ["prog", "chart", ["Project Progress Report", "項目進度報告", "Thesis Progress Report", "論文進度報告"], .2, .15, [
+    [.6, ["Progress made so far", "已完成的工作"]], [.3, clarity], [.1, techniques]
+  ]],
+  ["final", "book", ["Final Project Report", "項目總結報告", "Final Thesis Report", "畢業論文"], .35, .35, [
+    [.6, ["Outcomes of the work", "研究成果"]], [.3, clarity], [.1, techniques]
+  ]],
+  ["oral", "mic", ["Oral Presentation", "口頭匯報", "Thesis Defense", "論文答辯"], .3, .4, [
+    [.4, ["Demonstration of the project in action", "項目示範", "Explanation of the findings", "研究成果展示"]],
+    [.4, ["Speaking, audience engagement, visual aids and pacing", "演說、互動、投影片及時間控制"]],
+    [.2, ["Responses to questions", "回答質素"]]
+  ]],
+  ["monthly", "calendar", ["Monthly Reports", "每月報告"], .05, 0, [
+    [1/3, ["October", "十月"]], [1/3, ["November", "十一月"]], [1/3, ["December / January", "十二月／一月"]]
+  ]],
+  ["video", "video", ["Poster or Preview Video", "海報展示／預告片"], 0, .05, [
+    [.5, ["Visual clarity and organisation", "清晰度及表達"]], [.5, ["How well the main ideas come across", "傳達的資訊"]]
+  ]]
+];
+
+const components = Object.keys(ROLES).flatMap(role =>
+  RUBRIC.map(([key, icon, label, advisor, reader, criteria]) => {
+    const id = (role === "advisor" ? "adv_" : "read_") + key;
+    return {
+      id, role, icon, label, weight: role === "advisor" ? advisor : reader,
+      criteria: criteria.map(([weight, label], i) => ({weight, label, id: id + "_c" + (i+1)}))
+    };
+  }).filter(c => c.weight)
+);
+const fields = components.flatMap(c => c.criteria);
+const points = Object.fromEntries(GRADES.map(g => [g.letter, g.points]));

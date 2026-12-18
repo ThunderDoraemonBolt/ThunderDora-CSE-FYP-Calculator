@@ -3,30 +3,32 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HKUST CSE FYP Grade Calculator</title>
-  <meta name="description" content="Calculate your HKUST CSE Final Year Project grade. Import FYPMS score page content, estimate final score and letter grade instantly." />
+  <title>ThunderDora’s CSE FYP Calculator</title>
+  <meta name="description" content="An unofficial grade calculator for HKUST CSE Final Year Project (FYP) students." />
+  <meta name="author" content="ThunderDora" />
+  <meta name="referrer" content="no-referrer" />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://thunderdoraemonbolt.github.io/HKUST-CSE-FYP-Grade-Calculator/" />
 
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="HKUST CSE FYP Grade Calculator" />
-  <meta property="og:description" content="Estimate your HKUST CSE FYP final score and letter grade from Advisor and Reader assessments." />
+  <meta property="og:title" content="ThunderDora’s CSE FYP Calculator" />
+  <meta property="og:description" content="An unofficial grade calculator for HKUST CSE Final Year Project (FYP) students." />
   <meta property="og:url" content="https://thunderdoraemonbolt.github.io/HKUST-CSE-FYP-Grade-Calculator/" />
-  <meta property="og:site_name" content="HKUST CSE FYP Grade Calculator" />
+  <meta property="og:site_name" content="ThunderDora’s CSE FYP Calculator" />
 
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="HKUST CSE FYP Grade Calculator" />
-  <meta name="twitter:description" content="Estimate your HKUST CSE FYP final score and letter grade from Advisor and Reader assessments." />
+  <meta name="twitter:title" content="ThunderDora’s CSE FYP Calculator" />
+  <meta name="twitter:description" content="An unofficial grade calculator for HKUST CSE Final Year Project (FYP) students." />
 
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "WebApplication",
-      "name": "HKUST CSE FYP Grade Calculator",
+      "name": "ThunderDora’s CSE FYP Calculator",
       "url": "https://thunderdoraemonbolt.github.io/HKUST-CSE-FYP-Grade-Calculator/",
       "applicationCategory": "EducationalApplication",
       "operatingSystem": "Any",
-      "description": "Web calculator for estimating HKUST CSE Final Year Project scores and letter grades.",
+      "description": "An unofficial grade calculator for HKUST CSE Final Year Project (FYP) students.",
       "author": {
         "@type": "Person",
         "name": "ThunderDora"
@@ -34,184 +36,19 @@
     }
   </script>
   <link rel="stylesheet" href="assets/css/base.css" />
-  <link rel="stylesheet" href="assets/css/tables.css" />
-  <link rel="stylesheet" href="assets/css/import.css" />
-  <link rel="stylesheet" href="assets/css/menu.css" />
   <link rel="stylesheet" href="assets/css/calculator.css" />
+  <link rel="icon" href="assets/thunderdora.svg" />
+  <meta name="theme-color" content="#38246b" />
 </head>
 <body>
-
-<h1 class="hkust">The Hong Kong University of Science and Technology</h1>
-<h1 class="dept">The Department of Computer Science and Engineering</h1>
-<h2 class="subtitle">Final Year Project (FYP) Grade Calculator</h2>
-<hr />
-
-<!-- Menu Page -->
-<div id="menuPage">
-  <div class="menu-section">
-    <h2>Welcome to FYP Grade Calculator</h2>
-    <p>This tool is designed to help you <strong>calculate your final letter grade and numerical value</strong> for your Final Year Project (FYP) based on the grades you receive from your Advisor and Reader.</p>
-  </div>
-
-  <div class="menu-section">
-    <h2>Important Resources</h2>
-    <ul class="menu-links">
-      <li>
-        <span class="link-label">📋 FYP Grading Scheme</span>
-        <a href="https://cse.hkust.edu.hk/ug/fyp/grading/" target="_blank">
-          https://cse.hkust.edu.hk/ug/fyp/grading/
-        </a>
-        <p style="font-size: 14px; color: #666; margin-top: 5px;">View the complete grading scheme and criteria used for your FYP assessment.</p>
-      </li>
-      <li>
-        <span class="link-label">🔍 Check Your Grades</span>
-        <a href="https://fypms.cse.ust.hk/" target="_blank">
-          https://fypms.cse.ust.hk/
-        </a>
-        <p style="font-size: 14px; color: #666; margin-top: 5px;"><strong>Note:</strong> You need to commit your project before checking your grades in the system.</p>
-      </li>
-      <li>
-        <span class="link-label">ℹ️ More FYP Information</span>
-        <a href="https://cse.hkust.edu.hk/ug/fyp/" target="_blank">
-          https://cse.hkust.edu.hk/ug/fyp/
-        </a>
-        <p style="font-size: 14px; color: #666; margin-top: 5px;">Learn more about the FYP program, requirements, and deadlines.</p>
-      </li>
-    </ul>
-  </div>
-
-  <div class="start-button-container">
-    <button id="startBtn" onclick="goToCalculator()">Start Calculator →</button>
-  </div>
-</div>
-
-<!-- Calculator Page -->
-<div id="calculatorPage">
-<div class="layout">
-
-  <!-- LEFT: grade scale reference -->
-  <div class="left-panel">
-    <div class="scale-box">
-      <h3>Grade Scale Reference</h3>
-      <table class="scale-table" id="scaleTable">
-        <thead>
-          <tr>
-            <th>Grade</th>
-            <th>Points</th>
-            <th>Score Range</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr id="sr-Ap"><td>A+</td><td>4.30</td><td>≥ 4.15</td></tr>
-          <tr id="sr-A" ><td>A</td> <td>4.00</td><td>3.85 – 4.14</td></tr>
-          <tr id="sr-Am"><td>A-</td><td>3.70</td><td>3.50 – 3.84</td></tr>
-          <tr id="sr-Bp"><td>B+</td><td>3.30</td><td>3.15 – 3.49</td></tr>
-          <tr id="sr-B" ><td>B</td> <td>3.00</td><td>2.85 – 3.14</td></tr>
-          <tr id="sr-Bm"><td>B-</td><td>2.70</td><td>2.50 – 2.84</td></tr>
-          <tr id="sr-Cp"><td>C+</td><td>2.30</td><td>2.15 – 2.49</td></tr>
-          <tr id="sr-C" ><td>C</td> <td>2.00</td><td>1.85 – 2.14</td></tr>
-          <tr id="sr-Cm"><td>C-</td><td>1.70</td><td>1.35 – 1.84</td></tr>
-          <tr id="sr-D" ><td>D</td> <td>1.00</td><td>0.50 – 1.34</td></tr>
-          <tr id="sr-F" ><td>F</td> <td>0.00</td><td>0.00 – 0.49</td></tr>
-        </tbody>
-      </table>
-      <p style="font-size:13px;color:#555;margin-top:8px;">
-        Step 1: Letter grades → points<br>
-        Step 2: Weighted sum computed<br>
-        Step 3: 4-decimal score → threshold-based letter grade<br>
-        Example: 3.4999 remains B+
-      </p>
-    </div>
-
-    <div class="scale-box">
-      <h3>Weight Summary</h3>
-      <table class="scale-table">
-        <thead><tr><th>Role</th><th>Final Weight</th></tr></thead>
-        <tbody>
-          <tr><td>Advisor</td><td>60%</td></tr>
-          <tr><td>Reader</td><td>40%</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-
-  <!-- RIGHT: input form -->
-  <div class="right-panel">
-
-    <div class="paste-box">
-      <h3>Quick Import from FYPMS</h3>
-      <p>Copy your score page from <a href="https://fypms.cse.ust.hk/XXXX/mainmenu.php?page=stu_showscore" target="_blank">https://fypms.cse.ust.hk/<strong>XXXX</strong>/mainmenu.php?page=stu_showscore</a> (replace <strong>XXXX</strong> with your FYP year, e.g. <strong>2025</strong>), then paste the full page content below. The calculator will parse rows, fill grades, and calculate automatically when possible.</p>
-      <textarea id="fypPasteInput" placeholder="Paste copied FYPMS score page content here..."></textarea>
-      <div class="paste-actions">
-        <button id="parseBtn" onclick="parsePastedGrades()">Auto Fill + Calculate</button>
-        <button type="button" onclick="clearPastedContent()">Clear Pasted Text</button>
-      </div>
-      <div id="parseStatus" class="parse-status"></div>
-    </div>
-
-    <!-- Advisor -->
-    <p class="ratio-note">Advisor Assessment — contributes <strong>60%</strong> to final score</p>
-    <div class="section-title">Advisor Grading</div>
-    <table class="grade-table">
-      <thead>
-        <tr>
-          <th style="text-align:left;">Component / Criterion</th>
-          <th>Weight</th>
-          <th>Grade</th>
-          <th>Points</th>
-        </tr>
-      </thead>
-      <tbody id="adv_tbody"></tbody>
-    </table>
-
-    <!-- Reader -->
-    <p class="ratio-note">Reader Assessment — contributes <strong>40%</strong> to final score</p>
-    <div class="section-title">Reader Grading</div>
-    <table class="grade-table">
-      <thead>
-        <tr>
-          <th style="text-align:left;">Component / Criterion</th>
-          <th>Weight</th>
-          <th>Grade</th>
-          <th>Points</th>
-        </tr>
-      </thead>
-      <tbody id="read_tbody"></tbody>
-    </table>
-
-    <div class="btn-row">
-      <button id="calcBtn" onclick="calculate()">Calculate Grade</button>
-      &nbsp;
-      <button onclick="resetAll()" style="padding:8px 24px;font-size:16px;font-family:inherit;cursor:pointer;background:#fff;border:1px solid #555;">Reset</button>
-    </div>
-  </div><!-- /right-panel -->
-</div><!-- /layout -->
-</div><!-- /calculatorPage -->
-
-<!-- Final Grade Page -->
-<div id="resultsPage">
-  <div class="result-section final-result">
-    <div class="final-box">
-      <div class="score-line" id="final_score_line"></div>
-      <div class="grade-big" id="final_grade_big"></div>
-      <div style="font-size:14px;color:#555;" id="final_range_line"></div>
-    </div>
-    <div class="result-nav-buttons">
-      <button id="backBtn" onclick="goToMenu()">← Back to Menu</button>
-      <button onclick="backToCalculator()" style="padding:8px 25px;font-size:16px;font-family:inherit;cursor:pointer;background:#fff;border:1px solid #555;margin:0 5px;">Calculate Again</button>
-    </div>
-  </div>
-</div><!-- /resultsPage -->
-
-<script src="assets/js/config.js" defer></script>
-<script src="assets/js/utils.js" defer></script>
-<script src="assets/js/core.js" defer></script>
-<script src="assets/js/parser.js" defer></script>
-<script src="assets/js/app.js" defer></script>
-
-<footer>
-  Made by <strong>ThunderDora</strong>
-</footer>
-
+  <noscript>Please enable JavaScript to use this grade calculator.</noscript>
+  <div id="dashboard"></div>
+  <dialog id="modal" aria-labelledby="modalTitle"></dialog>
+  <div id="notice" role="status"></div>
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/core.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/dialogs.js"></script>
 </body>
 </html>
