@@ -1,6 +1,6 @@
 # ThunderDora’s CSE FYP Calculator
 
-An unofficial grade calculator for HKUST CSE Final Year Project (FYP) students. The calculator also supports the Final Year Thesis (FYT) track. [Open the calculator](https://thunderdoraemonbolt.github.io/HKUST-CSE-FYP-Grade-Calculator/) or open `index.html` locally. The site uses plain HTML, CSS and JavaScript and needs no build step.
+An unofficial grade calculator for HKUST CSE Final Year Project (FYP) students. The calculator also supports the Final Year Thesis (FYT) track. [Open the calculator](https://thunderdoraemonbolt.github.io/ThunderDora-CSE-FYP-Calculator/) or open `index.html` locally. The site uses plain HTML, CSS and JavaScript and needs no build step.
 
 ## Using the dashboard
 

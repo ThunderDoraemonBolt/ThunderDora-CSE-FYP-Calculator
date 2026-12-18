@@ -1,5 +1,5 @@
 const prefix = "hkust-fyp-";
-const version = prefix + "v2.1.0";
+const version = prefix + "v2.1.1";
 const files = [
   "./",
   "index.html",

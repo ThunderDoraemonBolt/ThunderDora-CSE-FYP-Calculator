@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://thunderdoraemonbolt.github.io/HKUST-CSE-FYP-Grade-Calculator/sitemap.xml
+Sitemap: https://thunderdoraemonbolt.github.io/ThunderDora-CSE-FYP-Calculator/sitemap.xml

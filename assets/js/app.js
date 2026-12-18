@@ -250,7 +250,7 @@ function render() {
           <button class="link" data-action="reference">${t("Grading Reference", "評分準則")}</button>
           <button class="link" data-action="disclaimer">${t("Disclaimer", "免責聲明")}</button>
           <button class="link" data-action="privacy">${t("Privacy Policy", "私隱政策")}</button>
-          <a class="link" href="https://github.com/ThunderDoraemonBolt/HKUST-CSE-FYP-Grade-Calculator" target="_blank" rel="noopener">${t("Source Code", "原始碼")} ${icon("external", 13)}</a>
+          <a class="link" href="https://github.com/ThunderDoraemonBolt/ThunderDora-CSE-FYP-Calculator" target="_blank" rel="noopener">${t("Source Code", "原始碼")} ${icon("external", 13)}</a>
           <a class="link" href="LICENSE" download="ThunderDora-LICENSE.txt">${t("Personal use licence", "個人使用授權")} ↓</a>
         </div>
       </footer>
